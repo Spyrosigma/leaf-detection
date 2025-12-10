@@ -1,5 +1,5 @@
 from fastapi import FastAPI, UploadFile, File
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from main import infer
@@ -18,6 +18,7 @@ app.add_middleware(
 )
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/output", StaticFiles(directory="output"), name="output")
 
 @app.get("/")
 async def read_root():
@@ -29,15 +30,15 @@ async def infer_image(image: UploadFile = File(...)):
     with open(temp_path, "wb") as buffer:
         shutil.copyfileobj(image.file, buffer)
     try:
-        output_path, result = infer(temp_path)
+        output_path, result, remedy = infer(temp_path)
         
-        return FileResponse(
-            output_path, 
-            media_type="image/jpeg",
-            headers={"X-Inference-Result": str(result)}
-        )
+        return JSONResponse({
+            "success": True,
+            "image_url": f"/{output_path}",
+            "remedy": remedy,
+            "detections": result
+        })
     finally:
-        # Clean up temp file
         if os.path.exists(temp_path):
             os.remove(temp_path)
 

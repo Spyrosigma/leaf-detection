@@ -4,6 +4,7 @@ import cv2
 from datetime import datetime
 import os
 from dotenv import load_dotenv
+from remedy import get_remedy
 
 load_dotenv()
 
@@ -35,4 +36,9 @@ def infer(image_path: str):
     cv2.imwrite(output_path, annotated_image)
     print(f"Annotated image saved to: {output_path}")
     
-    return output_path, result
+    # Get remedy using Groq
+    print("Getting remedy from Groq...")
+    remedy = get_remedy(output_path)
+    print(f"Remedy: {remedy}")
+    
+    return output_path, result, remedy
